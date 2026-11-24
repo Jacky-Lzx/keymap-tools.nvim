@@ -2,18 +2,22 @@ local M = {}
 local enabled = false
 local last_config
 local generation = 0
-local pending, startup
+local startup
+local hints = require("base_tools.lifecycle").new("keymap_tools.hints", {
+  setup = function(module, opts)
+    module.setup(opts)
+  end,
+  dispose = function(module)
+    module.dispose()
+  end,
+})
 
 local function activate()
   if startup then
     vim.api.nvim_del_autocmd(startup)
     startup = nil
   end
-  if pending then
-    local value = pending
-    pending = nil
-    require("keymap_tools.hints").setup(value)
-  end
+  return hints:ensure()
 end
 
 local function release()
@@ -22,11 +26,12 @@ local function release()
     vim.api.nvim_del_autocmd(startup)
     startup = nil
   end
-  pending = nil
   enabled = false
   for _, name in ipairs({ "showkeys", "hints", "picker", "theme" }) do
     local module = package.loaded["keymap_tools." .. name]
-    if module then
+    if name == "hints" then
+      hints:dispose(module)
+    elseif module then
       module.dispose()
     end
   end
@@ -35,7 +40,7 @@ end
 function M.setup(opts)
   local config = require("keymap_tools.config")
   local value = config.normalize(opts)
-  local active = enabled and pending == nil
+  local active = enabled and hints:peek() ~= nil
   release()
   config.set(value)
   last_config = vim.deepcopy(value)
@@ -43,7 +48,7 @@ function M.setup(opts)
   if showkeys or value.showkeys.enabled then
     require("keymap_tools.showkeys").setup(value.showkeys)
   end
-  pending = value
+  hints:configure(value)
   if value.defer and vim.v.vim_did_enter == 0 and not active then
     local version = generation
     startup = vim.api.nvim_create_autocmd("VimEnter", {
@@ -98,7 +103,7 @@ local function ensure_setup()
   if not enabled then
     M.enable()
   end
-  activate()
+  return activate()
 end
 
 function M.register(source, spec)
@@ -119,8 +124,7 @@ function M.pick(opts)
 end
 
 function M.show(opts)
-  ensure_setup()
-  return require("keymap_tools.hints").show(opts)
+  return ensure_setup().show(opts)
 end
 
 function M.hide()
@@ -131,8 +135,7 @@ function M.hide()
 end
 
 function M.refresh()
-  ensure_setup()
-  require("keymap_tools.hints").refresh()
+  ensure_setup().refresh()
 end
 
 -- These actions do not activate deferred hints or load picker dependencies.

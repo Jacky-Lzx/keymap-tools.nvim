@@ -12,7 +12,7 @@ Key hints, searchable mappings and live toggle descriptions.
 
 ## Requirements
 
-Neovim **0.10+**. Hints have no required plugin dependency. The mapping picker requires selection-tools.nvim.
+Neovim **0.10+** and base-tools.nvim for hint initialization. The mapping picker requires selection-tools.nvim.
 
 ## Installation
 
@@ -22,7 +22,7 @@ With lazy.nvim:
 {
   "Jacky-Lzx/keymap-tools.nvim",
   main = "keymap_tools",
-  dependencies = { "Jacky-Lzx/selection-tools.nvim" },
+  dependencies = { "Jacky-Lzx/base-tools.nvim", "Jacky-Lzx/selection-tools.nvim" },
   opts = {},
 }
 ```

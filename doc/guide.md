@@ -12,6 +12,7 @@ The examples here illustrate particular workflows.
   "Jacky-Lzx/keymap-tools.nvim",
   name = "keymap-tools.nvim",
   main = "keymap_tools",
+  dependencies = { "Jacky-Lzx/base-tools.nvim" },
   event = "VimEnter",
   opts = { defer = true, hints = { delay = 200 } },
   config = function(_, opts)
