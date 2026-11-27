@@ -1,3 +1,5 @@
+assert(vim.fn.has("nvim-0.12") == 1, "keymap-tools.nvim requires Neovim 0.12+")
+
 local M = {}
 local enabled = false
 local last_config
