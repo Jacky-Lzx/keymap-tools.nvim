@@ -52,6 +52,13 @@ function M.open(opts)
   local icons = require("keymap_tools.icons")
   local display = require("keymap_tools.display")
   require("keymap_tools.view").highlights()
+  local window = package.loaded["base_tools.window"]
+  local window_mapping_id = window and window.mapping_id
+  local window_items = {}
+  local function mapping_id(item)
+    return window_mapping_id and window_mapping_id(origin.win, item.map.callback)
+  end
+
   local function collect(include_hidden)
     local items = query.collect(
       vim.tbl_extend(
@@ -67,6 +74,21 @@ function M.open(opts)
       items = vim.tbl_filter(function(item)
         return item.keys:sub(1, #prefix) == prefix
       end, items)
+    end
+    if not include_hidden then
+      if api.nvim_get_current_win() == origin.win then
+        window_items = vim.tbl_filter(mapping_id, items)
+      elseif #window_items > 0 then
+        local indexes = {}
+        for i, item in ipairs(items) do
+          indexes[item.keys] = i
+        end
+        for _, item in ipairs(window_items) do
+          if mapping_id(item) then
+            items[indexes[item.keys] or (#items + 1)] = item
+          end
+        end
+      end
     end
     local local_items, global_items = {}, {}
     for _, item in ipairs(items) do
@@ -98,12 +120,17 @@ function M.open(opts)
     -- Save '< and '> before the picker changes focus and enters Insert mode.
     vim.cmd.normal({ args = { keys.raw("<Esc>") }, bang = true })
   end
-  local function valid(item)
+  local function valid(item, before_close)
     if not api.nvim_win_is_valid(origin.win) or api.nvim_win_get_buf(origin.win) ~= origin.buf then
       return false, "Source window changed; reopen the keymap picker"
     end
+    local id = mapping_id(item)
+    -- The source window's mappings return when the picker restores focus.
+    if before_close and id and api.nvim_get_current_win() ~= origin.win then
+      return true
+    end
     for _, current in ipairs(collect(true)) do
-      if current.keys == item.keys and maps.same(item, current) then
+      if current.keys == item.keys and (maps.same(item, current) or (id and id == mapping_id(current))) then
         return true
       end
     end
@@ -232,7 +259,7 @@ function M.open(opts)
         return presentation(item).spans
       end or nil,
       before_confirm = function(ctx)
-        return valid(ctx.item)
+        return valid(ctx.item, true)
       end,
       on_close = function(closed, outcome)
         restore_allowed = outcome.reason == "cancel" or outcome.reason == "confirm"
