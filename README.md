@@ -12,7 +12,7 @@ Key hints, searchable mappings and live toggle descriptions.
 
 ## Requirements
 
-Neovim **0.12+** and base-tools.nvim 0.1.x for hint initialization. The mapping picker requires selection-tools.nvim.
+Neovim **0.12+** and base-tools.nvim 0.1.x (at least 0.1.16) for hint initialization. The mapping picker requires selection-tools.nvim.
 
 ## Installation
 

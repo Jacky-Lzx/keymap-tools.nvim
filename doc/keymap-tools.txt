@@ -13,7 +13,7 @@ CONTENTS                                                        *keymap-tools*
 ==============================================================================
 QUICK START                                          *keymap-tools-quickstart*
 
-Requires Neovim 0.12+ and base-tools.nvim 0.1.x. The mapping picker requires
+Requires Neovim 0.12+ and base-tools.nvim 0.1.x (at least 0.1.16). The mapping picker requires
 selection-tools.nvim.
 
 >lua
@@ -32,7 +32,7 @@ Check the minimum Neovim version and feature dependencies first. Run
 the README are configuration examples unless explicitly documented as plugin
 defaults. Keep one owner for each overridden UI or mapping.
 
-Requires Neovim 0.12+ and base-tools.nvim 0.1.x. selection-tools.nvim is needed
+Requires Neovim 0.12+ and base-tools.nvim 0.1.x (at least 0.1.16). selection-tools.nvim is needed
 only for the picker.
 
 SETUP                                                     *keymap-tools-setup*

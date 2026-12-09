@@ -3,6 +3,8 @@ if vim.g.loaded_keymap_tools then
 end
 vim.g.loaded_keymap_tools = true
 
+local UserCommand = require("base_tools.user_command")
+
 require("keymap_tools.user_command").create("KeymapTools", function(args)
   local action = args.fargs[1] or "pick"
   if action == "showkeys" then
@@ -22,10 +24,10 @@ require("keymap_tools.user_command").create("KeymapTools", function(args)
 end, {
   nargs = "*",
   desc = "Show keymap hints, choose mappings, or toggle the key screencast",
-  complete = function(_, line)
+  complete = function(lead, line)
     if line:match("^%s*KeymapTools%s+showkeys%s+") then
-      return { "enable", "disable", "toggle" }
+      return UserCommand.match_candidates({ "enable", "disable", "toggle" }, lead)
     end
-    return { "pick", "show", "hide", "refresh", "showkeys" }
+    return UserCommand.match_candidates({ "pick", "show", "hide", "refresh", "showkeys" }, lead)
   end,
 })
